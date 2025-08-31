@@ -1,0 +1,22 @@
+
+
+
+
+# 
+# 
+#       Products api 
+# 
+# 
+
+
+##########
+GET  http://127.0.0.1:8080/api/shop/get/products/1
+Content-Type:application/json
+
+
+
+
+
+##########
+GET  http://127.0.0.1:8080/api/shop/categories-products/
+Content-Type:application/json

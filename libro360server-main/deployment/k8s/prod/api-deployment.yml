@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-codingboss
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api-codingboss
+  template:
+    metadata:
+      labels:
+        app: api-codingboss
+    spec:
+      containers:
+      - name: api-codingboss
+        image: ${IMAGE_NAME}
+        volumeMounts:
+          - name: api-codingboss-storage
+            mountPath: "/app/media"
+        resources:
+          limits:
+            cpu: "0.75"
+            memory: "1Gi"
+          requests:
+            cpu: "0.5"
+            memory: "1Gi"
+        ports:
+        - containerPort: 8080
+        envFrom:
+        - secretRef:
+            name: api-secret
+      volumes:
+      - name: api-codingboss-storage
+        persistentVolumeClaim:
+          claimName: api-codingboss-storage-pvc
+      imagePullSecrets:
+      - name: registry-auth
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-codingboss-service
+spec:
+  selector:
+    app: api-codingboss
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+  type: ClusterIP  # Internal service for the ingress to use
+
+---
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api-codingboss-hpa
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api-codingboss
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 75

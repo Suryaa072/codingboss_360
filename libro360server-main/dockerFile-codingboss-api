@@ -1,0 +1,44 @@
+# Start with a minimal Alpine image
+FROM alpine:3.18
+
+# Set environment variables
+ARG BUILD_TIMESTAMP
+ENV BUILD_TIMESTAMP=$BUILD_TIMESTAMP
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# Set working directory
+WORKDIR /app
+
+# Install Python, pip, and system dependencies
+RUN apk add --no-cache \
+    gcc \
+    musl-dev \
+    mysql-dev \
+    libffi-dev \
+    pkgconf \
+    py3-pip \
+    python3-dev \
+    openjdk11
+
+
+# Symlink python3 to python if needed
+RUN ln -sf python3 /usr/bin/python
+
+# Install Python dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+#Copy Required Config and Scripts
+COPY ./deployment/scripts/entrypoint.sh entrypoint.sh
+
+# Copy application code
+COPY . .
+
+RUN chmod +x /app/entrypoint.sh
+
+ENTRYPOINT ["/app/entrypoint.sh"]
+
+EXPOSE 8080
+
+CMD ["sh", "-c", "python manage.py runserver 0.0.0.0:8080"]

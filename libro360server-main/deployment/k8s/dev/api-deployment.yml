@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-codingboss
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api-codingboss
+  template:
+    metadata:
+      labels:
+        app: api-codingboss
+    spec:
+      containers:
+      - name: api-codingboss
+        image: ${IMAGE_NAME}
+        volumeMounts:
+          - name: api-codingboss-storage
+            mountPath: "/app/media"
+        ports:
+        - containerPort: 8080
+        envFrom:
+        - secretRef:
+            name: api-secret
+      volumes:
+      - name: api-codingboss-storage
+        persistentVolumeClaim:
+          claimName: api-codingboss-storage-pvc
+      imagePullSecrets:
+      - name: registry-auth
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-codingboss-service
+spec:
+  selector:
+    app: api-codingboss
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+  type: ClusterIP  # Internal service for the ingress to use

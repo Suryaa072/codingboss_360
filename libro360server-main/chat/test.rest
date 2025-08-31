@@ -1,0 +1,15 @@
+##################################
+
+POST   http://127.0.0.1:8080/api/chat/create-user/
+Content-Type:application/json
+
+
+{"Emp_ID":3,"name":"user","password":"user","role":"member"}
+
+
+##########
+POST   http://127.0.0.1:8080/api/chat/login/
+Content-Type:application/json
+
+
+{"name":"user","password":"user"}
